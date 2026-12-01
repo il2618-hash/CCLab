@@ -38,3 +38,10 @@ a:visited {
   width: 100vw;
   height: 100vh;
 }
+
+.changeCursor {
+    cursor: url("assets/normalCursor.png"), pointer !important;
+}
+.changeCursor:active {
+    cursor: url("assets/clickedCursor.png"), pointer !important;
+}

@@ -2,8 +2,17 @@ let bedImg, TVImg, openboxImg, closeboxImg, carImg
 let items=[]
 let toybox
 
+let popUpIndex
+let popUpOpen= false
+
+let closeX=230, closeY=130, closeR=40 //position for close button
+
 async function setup(){
-  createCanvas(1000, 600);
+  //adds custom canva to allow change cursor
+  let cvs= createCanvas(1000, 600);
+  cvs.class("changeCursor") 
+
+  //load images from assets
   bedImg= await loadImage("assets/carbed.png")
   TVImg= await loadImage("assets/TV.png")
   openboxImg= await loadImage("assets/toyboxopen.png")
@@ -47,6 +56,8 @@ function isHovered(){
   }
 }
 
+
+
 class Item{
   constructor(img, x, y, w, h){
     this.img=img
@@ -56,17 +67,19 @@ class Item{
     this.h=h
   }
 
+  //check if mouse hover over item
   isHovered(){
     return (
       mouseX > this.x && mouseX < this.x + this.w && mouseY > this.y && mouseY < this.y + this.h
     )
   }
 
+  //if mouse hover over item, item scale scale bigger
   display(){
     push()
     translate(this.x+this.w/2, this.y+this.h/2)
     if (this.isHovered()){
-      scale(1.3)
+      scale(1.1)
     }
 
     imageMode(CENTER)
