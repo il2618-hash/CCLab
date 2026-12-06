@@ -19,6 +19,10 @@ let toybox
 let cartoon=[]
 let channel=0
 
+//bed assets
+let andersonBook
+let story=""
+
 let popUpIndex
 let popUpOpen= false
 
@@ -60,6 +64,9 @@ async function setup(){
   spinTop= await loadImage("assets/Toys/spinTop.png")
   sword= await loadImage("assets/Toys/sword.png")
   yoyo= await loadImage("assets/Toys/youyouBall.png")
+
+  //bedtime book
+  andersonBook= await loadImage("assets/anderson.png")
 
   // Separate list to open/close box when mouse hover
   toybox= new Item(closeboxImg, 240, 380, 160, 160) //item index 0
@@ -105,6 +112,8 @@ async function setup(){
   铠甲勇士.hide()
   cartoon.push(铠甲勇士)
 
+  carSong=createAudio("assets/Sounds/carSong.mp3")
+  carSong.hide()
 }
 
 function draw(){
@@ -146,7 +155,6 @@ function draw(){
   } else {
     cursor(hovering ? HAND : ARROW)
   }
-  
 }
 
 function isHovered(){
@@ -159,19 +167,31 @@ function isHovered(){
 function mousePressed(){
   //if pop up is open
   if (popUpOpen==true){
-     if(isOverClsBtn()){  //if mouse is over the close button
+    if(isOverClsBtn()){  //if mouse is over the close button
       console.log('close button');
       popUpOpen = false; //turn popUpOpen to false; 
       if (popUpIndex==1){
-        cartoon[channel].pause()
+        cartoon[channel].pause() //if tv popup open, play cartoon
+      } else if (popUpIndex==5){
+        carRock= false
+        carSong.pause()
+        carSong.time(0)
       }
-     } else if (popUpIndex==1){
+    } else if (popUpIndex==1){
       cartoon[channel].pause()
       channel=(channel+1)%cartoon.length
       cartoon[channel].time(0)
       cartoon[channel].volume(1)
       cartoon[channel].loop()
+     } else if (popUpIndex==5){ //when car popup is open
+      carRock=!carRock
+      if (carRock){
+        carSong.volume(1)
+        carSong.loop()
+      } else {
+      carSong.pause()
      }
+    }
   }
   //If pop up window is not open, assign an value to popUpIndex and set popUpOpen to true
   else {
@@ -185,13 +205,10 @@ function mousePressed(){
       if (i==1){
         cartoon[channel].volume(1)
         cartoon[channel].loop()
-      }
+        }
       }
     }
   }
-
-
-
 }
 
 function isOverClsBtn(){
@@ -232,16 +249,19 @@ function popupTV(){
   rect(100,50,800,500,24)
 
   image(cartoon[channel],width/2,height/2,700,400)
-
-  
   pop()
 }
 
 function popupToyBox(){
   drawPopupWindow()
   push()
-  imageMode(CENTER)
-  image()
+  image(doll,80,140,160,240)
+  image(fishToy,220,400,150,150)
+  image(gameConsole,400,350,150,150)
+  image(niuCar,700,380,250,180)
+  image(spinTop,780,200,110,110)
+  image(sword,300,50,300,300)
+  image(yoyo,550,100,115,115)
   pop()
 }
 
@@ -283,12 +303,23 @@ function popupComputer(){
 function popupBed(){
   drawPopupWindow()
   push()
+  fill(39,68,129)
+  imageMode(CENTER)
+  image(andersonBook,width/2,height/2,800,500)
   pop()
 }
 
 function popupCar(){
   drawPopupWindow()
   push()
+  translate(width/2,height/2) //ai rocking
+
+  if (carRock){
+    rotate(sin(frameCount*0.1)*0.12)
+  }
+
+  imageMode(CENTER)
+  image(carImg,0,0,460,480)
   pop()
 }
 
