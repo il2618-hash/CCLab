@@ -1,16 +1,22 @@
+let brainBubble
+
 //popup items
 let bedImg, TVImg, openboxImg, closeboxImg, carImg, phoneImg, computerImg
 //apps
 let subwaySurf, talkingTom, templeRun, saveCarrot, jetPack, eryDayRun, fruitNinja, ski, phoneScreen
 //toys
 let doll,fishToy,gameConsole,niuCar,spinTop,sword,yoyo
+let spinTopSpeed=0
+let yoyoDrop=0
+let yoyoActive=0
+let swordSwing=false
 
 //yaoyaoCar
 let carSong
 let carRock = false
 
 //computer Assets
-let computerScreen
+let game4399
 
 let items=[] //homepage items
 let toybox
@@ -21,7 +27,8 @@ let channel=0
 
 //bed assets
 let andersonBook
-let story=""
+let synth=window.speechSynthesis
+let story="从前有一位王子，他想找一位公主结婚，但是她必须是一位真正的公主。他走遍了全世界，想要寻找到一位真正的公主，但不论走到什么地方，总碰到一些障碍。公主倒有的是，但王子无法判断她们究竟是不是真正的公主，因为她们总有一些地方不大对头，结果，他只好回家来，心中很不快活，因为他是多么渴望得到一位真正的公主。有一天晚上，忽然起了一阵可怕的暴风雨，天空在掣电，在打雷，还下着大雨，这真使人有些害怕！这时，有人在敲门，老国王就走过去开门。站在城外的是一位美丽的公主。可是，天啊！经过了风吹雨打之后，她的样子是多么难看啊！水沿着她的头发和衣服向下流，流进鞋尖，又从脚跟流出来。她说她是一个真正的公主。老皇后心想：是的，这点我们马上就可以考查出来。可是，她什么也没说。她走进卧房，把所有的被褥全部搬开，在床榻上放了一粒豌豆于是她取出二十张床垫子，把它们压在豌豆上。随后，她又在这些垫子上放了二十床鸭绒被。这位公主夜里就睡在这些东西上面。早晨大家问她昨晚睡得怎样。啊，一点儿也不舒服！”公主说。”我差不多整夜都没有合上眼！天晓得床下有什么东西？有一粒很硬的东西硌着我，弄的我全身发紫，这真是太可怕了!大家看出来了，她的确是一位真正的公主。因为压在这二十层床垫子和二十床鸭绒被下面的一粒豌豆，她居然还能感得觉出来。除了真正的公主以外，任何人都不会有这么稚嫩的皮肤的。因此，那位王子就选她做妻子了，因为他知道他得到了一位真正的公主。这粒豌豆因此也送进了博物馆。如果没有人把它拿走的话，人们现在还可以在那儿看到它呢。"
 
 let popUpIndex
 let popUpOpen= false
@@ -32,6 +39,8 @@ async function setup(){
   //adds custom canva to allow change cursor
   let cvs= createCanvas(1000, 600);
   cvs.class("changeCursor") 
+
+  brainBubble=await loadImage("assets/brainBubble.png")
 
   //load images from assets
   bedImg= await loadImage("assets/carbed.png")
@@ -54,7 +63,8 @@ async function setup(){
   phoneScreen= await loadImage("assets/Phone/phoneScreen.png")
 
   //computer games
-  computerScreen=await loadImage("assets/Computer/computerScreen.png")
+  game4399 =createVideo("assets/Computer/4399.mp4")
+  game4399.hide()
 
   //toys
   doll= await loadImage("assets/Toys/doll.png")
@@ -69,15 +79,15 @@ async function setup(){
   andersonBook= await loadImage("assets/anderson.png")
 
   // Separate list to open/close box when mouse hover
-  toybox= new Item(closeboxImg, 240, 380, 160, 160) //item index 0
+  toybox= new Item(closeboxImg, 285, 370, 130, 130) //item index 0
   items.push(toybox);
 
   // Push items to items list
-  items.push(new Item(TVImg, 0, 320, 100, 200)) //item index 1
-  items.push(new Item(phoneImg,500,50,60,50)) //item index 2
-  items.push(new Item(computerImg,700,50,150,130)) //item index 3
-  items.push(new Item(bedImg, 520, 250, 480, 350)) //item index 4
-  items.push(new Item(carImg, 0, 0, 180, 200)) //item index 5
+  items.push(new Item(TVImg, 160, 215, 100, 180)) //item index 1
+  items.push(new Item(phoneImg,500,220,55,48)) //item index 2
+  items.push(new Item(computerImg,620,110,140,120)) //item index 3
+  items.push(new Item(bedImg, 500, 280, 350, 255)) //item index 4
+  items.push(new Item(carImg, 280, 120, 135, 150)) //item index 5
 
   //tvChannels Cartoon Video
   let 喜洋洋 =createVideo("assets/Videos/喜洋洋.mp4")
@@ -118,6 +128,7 @@ async function setup(){
 
 function draw(){
   background(252, 240, 190);
+  image(brainBubble,-80,-80,1200,1000)
 
   //Mouse hover to open/close box (when no pop up)
   if (toybox.isHovered() && !popUpOpen){
@@ -163,27 +174,61 @@ function isHovered(){
   }
 }
 
+function readStory(){
+  synth.cancel
+  let voice=new SpeechSynthesisUtterance(story)
+  console.log(voice)
+  voice.lang="zh-CN"
+  voice.volume=1
+  voice.rate=0.8
+  synth.speak(voice)
+}
+
 //Pop up window by Huiyi
 function mousePressed(){
   //if pop up is open
   if (popUpOpen==true){
     if(isOverClsBtn()){  //if mouse is over the close button
       console.log('close button');
-      popUpOpen = false; //turn popUpOpen to false; 
-      if (popUpIndex==1){
-        cartoon[channel].pause() //if tv popup open, play cartoon
-      } else if (popUpIndex==5){
+      popUpOpen = false; //turn popUpOpen to false;
+      if (popUpIndex==0){
+        spinTopSpeed=0
+        yoyoActive=false
+        yoyoDrop=0
+        swordSwing=0
+      } else if (popUpIndex==1){
+        cartoon[channel].pause() //when popup closes, cartoon pauses
+      } else if (popUpIndex==3){
+        game4399.pause() //when popup closes, game closes
+        game4399.time(0)
+      } else if (popUpIndex==4){
+        window.speechSynthesis.cancel()
+      }else if (popUpIndex==5){
         carRock= false
         carSong.pause()
         carSong.time(0)
       }
+    } else if (popUpIndex==0){
+      if (dist(mouseX,mouseY,835,255)<60){
+          spinTopSpeed=0.3
+        }
+        if (dist(mouseX,mouseY,608,158)<65 && !yoyoActive){
+          yoyoActive=true
+          yoyoDrop=0
+        }
+        if (dist(mouseX,mouseY,450,200)<120 && swordSwing<=0){
+          swordSwing=PI
+        }
     } else if (popUpIndex==1){
       cartoon[channel].pause()
       channel=(channel+1)%cartoon.length
-      cartoon[channel].time(0)
       cartoon[channel].volume(1)
       cartoon[channel].loop()
-     } else if (popUpIndex==5){ //when car popup is open
+    } else if (popUpIndex==4){
+      if (abs(mouseX-width/2)<250 && abs(mouseY-height/2)<220){
+        readStory(story)
+      }
+    } else if (popUpIndex==5){ //when car popup is open
       carRock=!carRock
       if (carRock){
         carSong.volume(1)
@@ -205,8 +250,10 @@ function mousePressed(){
       if (i==1){
         cartoon[channel].volume(1)
         cartoon[channel].loop()
+        } else if (i==3){
+          game4399.loop() //play video when open computer
         }
-      }
+      } 
     }
   }
 }
@@ -246,22 +293,57 @@ function popupTV(){
   fill(65,55,50)
   stroke(40)
   strokeWeight(3)
-  rect(100,50,800,500,24)
+  rect(50,25,900,550,24)
 
-  image(cartoon[channel],width/2,height/2,700,400)
+  image(cartoon[channel],width/2,height/2,850,500)
   pop()
 }
 
 function popupToyBox(){
   drawPopupWindow()
   push()
-  image(doll,80,140,160,240)
-  image(fishToy,220,400,150,150)
-  image(gameConsole,400,350,150,150)
-  image(niuCar,700,380,250,180)
-  image(spinTop,780,200,110,110)
-  image(sword,300,50,300,300)
-  image(yoyo,550,100,115,115)
+  imageMode(CENTER)
+  image(doll,105,180,160,240)
+  image(fishToy,210,480,150,150)
+  image(gameConsole,430,460,150,150)
+  image(niuCar,780,480,270,200)
+  
+
+  //make sword swing
+  push()
+  translate(430,210)
+  if (swordSwing>0){
+    rotate(-sin(swordSwing)*0.9)
+    swordSwing-=0.18
+  }
+  image(sword,0,0,300,300)
+  pop()
+
+  //make spin top spin
+  push()
+  translate(835,255)
+  rotate(frameCount*spinTopSpeed)
+  image(spinTop,0,0,110,110)
+  spinTopSpeed*=0.8
+  if (spinTopSpeed<0.002){
+    spinTopSpeed=0}
+  pop()
+
+  if (yoyoActive){
+    yoyoDrop+=0.05
+    if (yoyoDrop>=PI){
+      yoyoDrop=0
+      yoyoActive=false
+    }
+  }
+
+  //make yoyo drop
+  let currentY =150+sin(yoyoDrop)*180
+  stroke(180)
+  strokeWeight(2)
+  line(615,150,615,currentY)
+  image(yoyo,615,currentY,115,115)
+
   pop()
 }
 
@@ -296,7 +378,13 @@ function popupComputer(){
   drawPopupWindow()
   push()
   imageMode(CENTER)
-  image(computerScreen,width/2,height/2,900,500)
+  //computer
+  fill(225)
+  stroke(40)
+  strokeWeight(20)
+  rect(75,50,850,500,20)
+
+  image(game4399,width/2,height/2,800,450)
   pop()
 }
 
