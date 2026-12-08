@@ -137,7 +137,7 @@ function draw(){
     toybox.img=closeboxImg
   }
 
-  //draw room
+  //item original size when not hovered
   let hovering = false
   for (let item of items){
     item.display()
@@ -175,7 +175,7 @@ function isHovered(){
 }
 
 function readStory(){
-  synth.cancel
+  synth.cancel()
   let voice=new SpeechSynthesisUtterance(story)
   console.log(voice)
   voice.lang="zh-CN"
