@@ -1,15 +1,17 @@
-let brainBubble
-
 //popup items
 let bedImg, TVImg, openboxImg, closeboxImg, carImg, phoneImg, computerImg
 //apps
 let subwaySurf, talkingTom, templeRun, saveCarrot, jetPack, eryDayRun, fruitNinja, ski, phoneScreen
 //toys
-let doll,fishToy,gameConsole,niuCar,spinTop,sword,yoyo
+let doll,fishToy,gameConsole,gameConsole2,niuCar,spinTop,sword,yoyo
 let spinTopSpeed=0
 let yoyoDrop=0
 let yoyoActive=0
 let swordSwing=false
+let dollBounce=0
+let gameCGlow=false
+let niuCarDrive=0
+let fishing=false
 
 //yaoyaoCar
 let carSong
@@ -40,8 +42,6 @@ async function setup(){
   let cvs= createCanvas(1000, 600);
   cvs.class("changeCursor") 
 
-  brainBubble=await loadImage("assets/brainBubble.png")
-
   //load images from assets
   bedImg= await loadImage("assets/carbed.png")
   TVImg= await loadImage("assets/TV.png")
@@ -68,8 +68,10 @@ async function setup(){
 
   //toys
   doll= await loadImage("assets/Toys/doll.png")
-  fishToy= await loadImage("assets/Toys/fishing.png")
+  fishToy= await loadImage("assets/Toys/fishing1.png")
+  fishToy2= await loadImage("assets/Toys/fishing2.png")
   gameConsole= await loadImage("assets/Toys/gameC.png")
+  gameConsole2= await loadImage("assets/Toys/gameC2.png")
   niuCar= await loadImage("assets/Toys/niuCar.png")
   spinTop= await loadImage("assets/Toys/spinTop.png")
   sword= await loadImage("assets/Toys/sword.png")
@@ -79,15 +81,15 @@ async function setup(){
   andersonBook= await loadImage("assets/anderson.png")
 
   // Separate list to open/close box when mouse hover
-  toybox= new Item(closeboxImg, 285, 370, 130, 130) //item index 0
+  toybox= new Item(closeboxImg, 350, 440, 150, 150) //item index 0
   items.push(toybox);
 
   // Push items to items list
-  items.push(new Item(TVImg, 160, 215, 100, 180)) //item index 1
-  items.push(new Item(phoneImg,500,220,55,48)) //item index 2
-  items.push(new Item(computerImg,620,110,140,120)) //item index 3
-  items.push(new Item(bedImg, 500, 280, 350, 255)) //item index 4
-  items.push(new Item(carImg, 280, 120, 135, 150)) //item index 5
+  items.push(new Item(TVImg, -15, 350, 150, 230)) //item index 1
+  items.push(new Item(phoneImg,470,320,55,48)) //item index 2
+  items.push(new Item(computerImg,610,240,180,160)) //item index 3
+  items.push(new Item(bedImg, 540, 310, 450, 355)) //item index 4
+  items.push(new Item(carImg, 160, 270, 185, 200)) //item index 5
 
   //tvChannels Cartoon Video
   let 喜洋洋 =createVideo("assets/Videos/喜洋洋.mp4")
@@ -127,8 +129,8 @@ async function setup(){
 }
 
 function draw(){
-  background(252, 240, 190);
-  image(brainBubble,-80,-80,1200,1000)
+  background(248, 236, 206);
+  drawRoom()
 
   //Mouse hover to open/close box (when no pop up)
   if (toybox.isHovered() && !popUpOpen){
@@ -184,6 +186,52 @@ function readStory(){
   synth.speak(voice)
 }
 
+function drawRoom(){
+  push()
+  //background wallpaper
+  noStroke()
+  fill(242, 227, 192, 140)
+  for (let x = 0; x < width; x += 45) {
+    rect(x, 0, 18, 410)
+  }
+
+  //floor
+  noStroke()
+  fill(196, 148, 102)
+  rect(0, 410, width, 190)
+  stroke(166, 118, 76, 130)
+  strokeWeight(2)
+  for (let y = 445; y < height; y += 38) {
+    line(0, y, width, y)
+  }
+
+  //desk
+  fill(186, 134, 86)//top of table
+  rect(400, 360, 435, 45, 5)
+
+  noStroke()
+  fill(138, 92, 54)//legs
+  rect(420, 380, 20, 55, 3)
+  rect(795, 380, 20, 55, 3)
+
+  fill(168, 118, 74)//drawers
+  stroke(125, 82, 46)
+  strokeWeight(2)
+  rect(415, 370, 410, 25, 3)
+  fill(235, 205, 145)//drawer knob
+  circle(520, 385, 7)
+  circle(740, 385, 7)
+
+  //text
+  textAlign(CENTER,CENTER)
+  textSize(25)
+  stroke(125,82,46)
+  strokeWeight(5)
+  rect(225,50,550,80,20)
+  text("CLICK AROUND TO EXPLORE MY ROOM",500,90)
+  pop()
+}
+
 //Pop up window by Huiyi
 function mousePressed(){
   //if pop up is open
@@ -196,6 +244,10 @@ function mousePressed(){
         yoyoActive=false
         yoyoDrop=0
         swordSwing=0
+        dollBounce=0
+        gameCGlow=false
+        niuCarDrive=0
+        fishing=false
       } else if (popUpIndex==1){
         cartoon[channel].pause() //when popup closes, cartoon pauses
       } else if (popUpIndex==3){
@@ -208,7 +260,7 @@ function mousePressed(){
         carSong.pause()
         carSong.time(0)
       }
-    } else if (popUpIndex==0){
+    } else if (popUpIndex==0){ //animation of items inside popup when opened & mousePressed
       if (dist(mouseX,mouseY,835,255)<60){
           spinTopSpeed=0.3
         }
@@ -216,8 +268,20 @@ function mousePressed(){
           yoyoActive=true
           yoyoDrop=0
         }
-        if (dist(mouseX,mouseY,450,200)<120 && swordSwing<=0){
+        if (dist(mouseX,mouseY,450,200)<120 && swordSwing==0){
           swordSwing=PI
+        }
+        if (dist(mouseX,mouseY,105,180)<90 && dollBounce==0){
+          dollBounce=PI
+        }
+        if (dist(mouseX,mouseY,430,460)<75){
+          gameCGlow=!gameCGlow
+        }
+        if (dist(mouseX,mouseY,780,480)<110 && niuCarDrive==0){
+          niuCarDrive=PI
+        }
+        if (dist(mouseX,mouseY,210,480)<75){
+          fishing=!fishing
         }
     } else if (popUpIndex==1){
       cartoon[channel].pause()
@@ -270,18 +334,18 @@ function isOverClsBtn(){
 function drawPopupWindow() {
   push();
   noStroke();
-  fill(0, 150);
+  fill(48,32,22,165);
   rect(0, 0, width, height);
-  fill(255);
-  stroke(80);
-  strokeWeight(3);
-  rect(0, 0, 1000, 600, 20);
+  fill(248,236,206);
+  stroke(138,92,54);
+  strokeWeight(5);
+  rect(20,18,width-40, height-36,22);
 
   // Draw close button
-  fill(0);
+  fill(255,248,236);
   textAlign(CENTER, CENTER);
   textSize(24);
-  text("X", closeX, closeY);
+  text("X", closeX+5, closeY+5);
   pop();
 }
 
@@ -293,9 +357,16 @@ function popupTV(){
   fill(65,55,50)
   stroke(40)
   strokeWeight(3)
-  rect(50,25,900,550,24)
+  rect(50,50,900,500,24)
 
-  image(cartoon[channel],width/2,height/2,850,500)
+  image(cartoon[channel],width/2,height/2,850,450)
+
+  //text
+  noStroke()
+  fill(125, 82, 46)
+  textAlign(CENTER, CENTER)
+  textSize(16)
+  text("CLICK THE SCREEN TO CHANGE CHANNELS!", width / 2, 36)
   pop()
 }
 
@@ -303,11 +374,48 @@ function popupToyBox(){
   drawPopupWindow()
   push()
   imageMode(CENTER)
-  image(doll,105,180,160,240)
-  image(fishToy,210,480,150,150)
-  image(gameConsole,430,460,150,150)
-  image(niuCar,780,480,270,200)
+
+  //text
+  noStroke()
+  fill(125, 82, 46)
+  textAlign(CENTER, CENTER)
+  textSize(16)
+  text("CLICK PLAY TOYS!", width / 2, 36)
   
+  push()//animation for doll
+  let dollY=180-sin(dollBounce)*20
+  translate(100,dollY)
+  if (dollBounce>0){
+    rotate(sin(dollBounce*2)*0.15)
+    dollBounce-=0.1
+  }
+  image(doll,20,0,160,240)
+  pop()
+
+  //animation for fishtoy
+  if (fishing){
+    image(fishToy2,210,450,250,250)
+  } else {
+    image(fishToy,210,450,250,250)
+  }
+ 
+  //animation for game console
+  if (gameCGlow){
+    image(gameConsole2,470,480,150,150)
+  } else{
+    image(gameConsole,470,480,150,150)
+  }
+
+  push()// animation for car
+  let carX=780+sin(niuCarDrive)*45
+  translate(carX,480)
+  if (niuCarDrive>0){
+    rotate(sin(niuCarDrive*5)*0.1)
+    niuCarDrive-=0.05
+    if (niuCarDrive<0) niuCarDrive =0 //ai
+  }
+  image(niuCar,0,0,270,200)
+  pop()
 
   //make sword swing
   push()
@@ -315,13 +423,14 @@ function popupToyBox(){
   if (swordSwing>0){
     rotate(-sin(swordSwing)*0.9)
     swordSwing-=0.18
+    if (swordSwing<0) swordSwing=0
   }
   image(sword,0,0,300,300)
   pop()
 
   //make spin top spin
   push()
-  translate(835,255)
+  translate(855,255)
   rotate(frameCount*spinTopSpeed)
   image(spinTop,0,0,110,110)
   spinTopSpeed*=0.8
@@ -329,6 +438,7 @@ function popupToyBox(){
     spinTopSpeed=0}
   pop()
 
+  push()//animation for yoyo
   if (yoyoActive){
     yoyoDrop+=0.05
     if (yoyoDrop>=PI){
@@ -337,12 +447,11 @@ function popupToyBox(){
     }
   }
 
-  //make yoyo drop
   let currentY =150+sin(yoyoDrop)*180
   stroke(180)
   strokeWeight(2)
-  line(615,150,615,currentY)
-  image(yoyo,615,currentY,115,115)
+  line(670,150,670,currentY)
+  image(yoyo,670,currentY,115,115)
 
   pop()
 }
@@ -394,11 +503,25 @@ function popupBed(){
   fill(39,68,129)
   imageMode(CENTER)
   image(andersonBook,width/2,height/2,800,500)
+
+  //text
+  noStroke()
+  fill(125, 82, 46)
+  textAlign(CENTER, CENTER)
+  textSize(16)
+  text("CLICK FOR A BEDTIME STORY!", width / 2, 36)
   pop()
 }
 
 function popupCar(){
   drawPopupWindow()
+  //text
+  noStroke()
+  fill(125, 82, 46)
+  textAlign(CENTER, CENTER)
+  textSize(16)
+  text("CLICK TO RIDE THE CAR!", width / 2, 36)
+
   push()
   translate(width/2,height/2) //ai rocking
 
